@@ -1,19 +1,37 @@
 # Stock2Face
 
-Compare four Nasdaq-100 stocks through Chernoff faces. Click a face or ticker to replace it. Search by symbol or company name, then select a result or press Enter.
+Compare four Nasdaq-100 stocks through Chernoff faces. Click a face to see the three numbers behind it. To change stocks, click the ticker and search by symbol or company name.
 
-**The market readings are simulated.** The picker uses the [Nasdaq-100 list](https://api.nasdaq.com/api/quote/list-type/nasdaq100) with [Nasdaq’s changes effective 21 December 2026](https://www.nasdaq.com/press-release/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr-2026-12-12). It includes 101 tickers for 100 companies because Alphabet has two share classes. The four default faces are NVDA, TSLA, ANT and SPCX.
+[Open Stock2Face](https://bnitzlab.github.io/stock2face/) for delayed market readings. The local demo uses simulated readings. The picker uses the [Nasdaq-100 list](https://api.nasdaq.com/api/quote/list-type/nasdaq100) with [Nasdaq’s changes effective 21 December 2026](https://www.nasdaq.com/press-release/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr-2026-12-12). It includes 101 tickers for 100 companies because Alphabet has two share classes. The four default faces are NVDA, TSLA, ANT and SPCX.
 
 - The **mouth** curves up or down with the price change since the previous close.
 - Larger **eyes** indicate higher trading volume relative to the usual volume by this time of day.
 - **Colour** shifts from pale yellow to orange as the gap between the day’s high and low grows relative to the previous close.
 
+## Automatic updates
+
+[GitHub Actions](https://github.com/bnitzlab/stock2face/actions/workflows/pages.yml) builds and deploys to GitHub Pages on pushes to main, manual runs and every 10 minutes on weekdays from 09:55 to 16:15 New York time. A 09:55 run includes the first 10 minutes of trading. The footer shows the end of the last completed interval at least 15 minutes old. GitHub can queue or skip scheduled jobs.
+
+The workflow uses the Alpaca paper calendar for holidays and early closes and split-adjusted historical SIP bars for prices and volume. Each volume comparison uses the previous 20 sessions up to the same time, capped at each session’s close. Only the three calculated values per symbol and the timestamp are published with the site. Open tabs check for a new snapshot every minute. A failed build leaves the previous site online.
+
+Use repository Actions secrets `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` and select GitHub Actions as the Pages source. Run **Update Stock2Face** manually to refresh outside scheduled hours. Check public display rights before deploying a copy.
+
 ## Run locally
 
 Open `index.html` in a browser. No build, API key or server is required.
+
+## Private Alpaca preview
+
+Run `python3 scripts/alpaca.py` with Python 3.9 or newer. Enter your [Alpaca paper key ID and secret](https://docs.alpaca.markets/us/docs/getting-started-with-alpaca-market-data) at the hidden prompts, or set `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` locally.
+
+The script requests the same [delayed SIP data](https://docs.alpaca.markets/us/docs/market-data-faq) and opens a dated `alpaca.html` on your computer. Keep that file private. It contains only calculated readings, with no credentials or raw bars. The script makes no trading requests.
+
+The local preview is a snapshot. Run the script again to refresh it. Run `python3 -m unittest discover -s tests` to test the calculations offline.
 
 ## Refresh the Nasdaq-100 list
 
 Run `python3 scripts/update_stocks.py` when membership changes. You can also pass a saved copy of the Nasdaq JSON as the first argument. The script checks that all four defaults are present before overwriting `stocks.js`.
 
 [BNITZ](https://bnitz.org/) created Stock2Face. The [BNITZ rosette](assets/bnitz.svg) is distributed under its [ISC licence](assets/bnitz-LICENSE.txt).
+
+Company logos are stored locally for identification. The SVGs come from [LogoAPI](https://logoapi.sh/) and the PNGs from [Financial Modeling Prep](https://financialmodelingprep.com/). Both Alphabet share classes use the same Google logo.

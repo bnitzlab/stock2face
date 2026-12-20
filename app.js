@@ -1,11 +1,49 @@
 "use strict";
 
 const faces = document.getElementById("faces");
+const details = document.getElementById("details");
 const picker = document.getElementById("picker");
 const search = document.getElementById("search");
 const results = document.getElementById("results");
 const selected = ["NVDA", "TSLA", "ANT", "SPCX"];
 const companies = new Map(listings);
+let market = JSON.parse(document.getElementById("market-data").textContent);
+let detailSymbol;
+
+function updateTimestamp() {
+  const stamp = document.getElementById("as-of");
+  const day = new Date(market.date);
+  const date = day.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  stamp.textContent = `${date} · ${market.time || "16:00"} ET`;
+  stamp.hidden = false;
+}
+
+async function refreshMarket() {
+  if (document.hidden) return;
+  try {
+    const minute = Math.floor(Date.now() / 60000);
+    const response = await fetch(`market.json?v=${minute}`, { cache: "no-store" });
+    if (!response.ok) return;
+    const next = await response.json();
+    if (!next.date || !next.time || !next.faces) return;
+    if (next.date + next.time <= market.date + market.time) return;
+    market = next;
+    updateTimestamp();
+    selected.forEach((_, index) => renderFace(index));
+    if (details.open) {
+      const readings = market.faces[detailSymbol];
+      if (readings) showDetails(detailSymbol, readings);
+      else details.close();
+    }
+  } catch {
+    // A network failure leaves the last good readings and their timestamp visible.
+  }
+}
 
 // Daily percentage change, volume relative to usual, high–low range in percent.
 // Simulated observations stay fixed when a stock is selected again.
@@ -81,18 +119,66 @@ function describe(change, volume, range) {
 const caret = `<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor"
   stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 5 5 5-5"/></svg>`;
 
+const pngLogos = new Set(["CMCSA", "FANG", "MDLN", "ORLY", "PDD", "VRTX", "XEL"]);
+
+function companyLogo(symbol) {
+  const key = symbol === "GOOG" ? "GOOGL" : symbol;
+  const logo = new Image();
+  logo.className = "company-logo";
+  logo.alt = "";
+  logo.onerror = () => logo.remove();
+  logo.src = `assets/logos/${key}.${pngLogos.has(key) ? "png" : "svg"}`;
+  return logo;
+}
+
+function showDetails(symbol, [change, volume, range]) {
+  detailSymbol = symbol;
+  const thumbnail = document.getElementById("thumbnail");
+  thumbnail.innerHTML = portrait(change, volume, range);
+  thumbnail.append(companyLogo(symbol));
+  document.getElementById("stock-name").textContent = companies.get(symbol);
+  document.getElementById("stock-symbol").textContent = market ? symbol : `${symbol} · Demo`;
+  document.getElementById("change").textContent = new Intl.NumberFormat("en-US", {
+    style: "percent",
+    signDisplay: "exceptZero",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(change / 100);
+  document.getElementById("volume").textContent = `${volume.toFixed(2)}×`;
+  document.getElementById("range").textContent = `${range.toFixed(2)}%`;
+  if (!details.open) details.showModal();
+}
+
 function renderFace(index) {
   const symbol = selected[index];
-  const readings = sample(symbol);
-  const button = faces.children[index] || document.createElement("button");
-  button.className = "stock";
-  button.setAttribute("aria-haspopup", "dialog");
-  button.setAttribute("aria-label", `Replace ${symbol} (${companies.get(symbol)})`);
-  button.setAttribute("aria-description", describe(...readings));
-  button.innerHTML = `<span class="stage">${portrait(...readings)}</span><span class="ticker">${caret}</span>`;
-  button.querySelector(".ticker").prepend(symbol);
-  button.onclick = () => openPicker(index);
-  if (!button.isConnected) faces.append(button);
+  const readings = market ? market.faces[symbol] : sample(symbol);
+  const stock = faces.children[index] || document.createElement("div");
+  if (!stock.isConnected) {
+    stock.className = "stock";
+    stock.innerHTML = `<button class="stage" aria-haspopup="dialog"></button>
+      <button class="ticker" aria-haspopup="dialog"></button>`;
+    faces.append(stock);
+  }
+  const [face, ticker] = stock.children;
+  face.disabled = !readings;
+  const name = `${symbol} (${companies.get(symbol)})`;
+  if (readings) {
+    face.setAttribute("aria-label", `Show data for ${name}`);
+    face.setAttribute("aria-description", describe(...readings));
+    face.innerHTML = portrait(...readings);
+    face.onclick = () => showDetails(symbol, readings);
+  } else {
+    face.innerHTML = '<span class="missing">Insufficient data</span>';
+    face.removeAttribute("aria-label");
+    face.removeAttribute("aria-description");
+    face.onclick = null;
+  }
+  if (ticker.textContent !== symbol) {
+    ticker.setAttribute("aria-label", `Replace ${name}`);
+    ticker.innerHTML = caret;
+    ticker.prepend(companyLogo(symbol), symbol);
+    ticker.onclick = () => openPicker(index);
+  }
 }
 
 // Ignore punctuation and spaces so Space X finds SpaceX.
@@ -185,19 +271,23 @@ function choose(row) {
   picker.close();
 }
 
-document.getElementById("close").onclick = () => picker.close();
-picker.addEventListener("click", (event) => {
-  if (event.target !== picker) return;
-  const box = picker.getBoundingClientRect();
-  if (
-    event.clientX < box.left ||
-    event.clientX > box.right ||
-    event.clientY < box.top ||
-    event.clientY > box.bottom
-  )
-    picker.close();
+for (const dialog of [picker, details]) {
+  dialog.querySelector(".close").onclick = () => dialog.close();
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+      dialog.close();
+  });
+}
+picker.addEventListener("close", () => {
+  faces.children[editing].querySelector(".ticker").focus({ preventScroll: true });
 });
-picker.addEventListener("close", () => faces.children[editing].focus({ preventScroll: true }));
 results.onclick = (event) => choose(event.target.closest(".result"));
 search.oninput = updateResults;
 picker.addEventListener("keydown", (event) => {
@@ -215,3 +305,9 @@ picker.addEventListener("keydown", (event) => {
 });
 
 selected.forEach((_, index) => renderFace(index));
+if (market) updateTimestamp();
+if (market?.time && location.protocol !== "file:") {
+  refreshMarket();
+  setInterval(refreshMarket, 60000);
+  document.addEventListener("visibilitychange", refreshMarket);
+}

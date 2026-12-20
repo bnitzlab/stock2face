@@ -1,0 +1,63 @@
+name: Update Stock2Face
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # First full bar ends at 09:40 ET. The closing bar is eligible at 16:15 ET.
+    - cron: "55 9 * * 1-5"
+      timezone: America/New_York
+    - cron: "5,15,25,35,45,55 10-15 * * 1-5"
+      timezone: America/New_York
+    - cron: "5,15 16 * * 1-5"
+      timezone: America/New_York
+
+permissions: {}
+
+concurrency:
+  group: stock2face-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.snapshot.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test market calculations
+        run: python3 -m unittest discover -s tests
+      - name: Build delayed snapshot
+        id: snapshot
+        env:
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+        run: python3 scripts/build.py
+      - name: Upload only the public site
+        if: steps.snapshot.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

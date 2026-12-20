@@ -11,6 +11,7 @@
     />
     <link rel="icon" href="assets/bnitz.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
+    <script type="application/json" id="market-data">null</script>
     <script src="stocks.js" defer></script>
     <script src="app.js" defer></script>
   </head>
@@ -61,7 +62,7 @@
         </h1>
         <img class="bnitz" src="assets/bnitz.svg" width="28" height="28" alt="BNITZ" />
       </header>
-      <div id="faces" role="group" aria-label="Choose a stock for each face"></div>
+      <div id="faces" role="group" aria-label="Stocks"></div>
       <footer aria-label="How to read the faces">
         <span class="legend">
           <svg aria-hidden="true"><use href="#mouth" /></svg>
@@ -76,12 +77,41 @@
           Day range
         </span>
       </footer>
+      <p id="as-of" hidden></p>
       <noscript>Enable JavaScript to choose stocks.</noscript>
     </main>
+    <dialog id="details" aria-labelledby="stock-name" aria-describedby="readings">
+      <div class="dialog-head">
+        <div id="thumbnail" aria-hidden="true"></div>
+        <div>
+          <h2 id="stock-name"></h2>
+          <p id="stock-symbol"></p>
+        </div>
+        <button class="close" aria-label="Close details" autofocus>
+          <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="m4 4 12 12M4 16 16 4" />
+          </svg>
+        </button>
+      </div>
+      <dl id="readings">
+        <div>
+          <dt><svg aria-hidden="true"><use href="#mouth" /></svg>Price change</dt>
+          <dd id="change"></dd>
+        </div>
+        <div>
+          <dt><svg aria-hidden="true"><use href="#eyes" /></svg>Relative volume</dt>
+          <dd id="volume"></dd>
+        </div>
+        <div>
+          <dt><span class="range-key" aria-hidden="true"></span>Day range</dt>
+          <dd id="range"></dd>
+        </div>
+      </dl>
+    </dialog>
     <dialog id="picker" aria-labelledby="title">
       <div class="dialog-head">
         <h2 id="title">Replace stock</h2>
-        <button id="close" aria-label="Close">
+        <button id="close" class="close" aria-label="Close">
           <svg
             aria-hidden="true"
             viewBox="0 0 20 20"

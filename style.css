@@ -100,10 +100,26 @@ h1 svg {
 }
 .stage {
   aspect-ratio: 132/144;
+  border-radius: 12px;
   width: 82%;
   display: flex;
   justify-content: center;
   align-items: flex-end;
+}
+.stage:disabled {
+  cursor: default;
+}
+#as-of,
+.missing {
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+#as-of {
+  margin-top: 20px;
+}
+.missing {
+  align-self: center;
 }
 .face {
   width: 100%;
@@ -124,6 +140,15 @@ h1 svg {
   width: 16px;
   color: #676964;
 }
+.company-logo {
+  display: block;
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+}
+.ticker .company-logo {
+  margin-right: 2px;
+}
 footer {
   justify-content: center;
   gap: clamp(30px, 6vw, 73px);
@@ -137,7 +162,8 @@ footer {
   font-size: 15px;
   letter-spacing: -0.2px;
 }
-.legend svg {
+.legend svg,
+#readings dt svg {
   width: 27px;
   height: 25px;
 }
@@ -165,7 +191,9 @@ dialog {
   max-height: 90dvh;
 }
 dialog::backdrop {
-  background: #18191738;
+  background: #18191729;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -179,16 +207,80 @@ h2 {
   font-weight: 620;
   letter-spacing: -0.5px;
 }
-#close {
+.close {
   height: 38px;
   width: 38px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 6px;
 }
-#close svg,
+.close svg,
 .search svg {
   width: 18px;
+}
+#details {
+  width: min(348px, calc(100% - 28px));
+  padding: 20px 20px 10px;
+}
+#details .dialog-head {
+  gap: 12px;
+  margin: 0 0 18px;
+}
+#thumbnail {
+  flex: 0 0 68px;
+  position: relative;
+}
+#thumbnail .face {
+  width: 50px;
+}
+#thumbnail .company-logo {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #21221f12;
+  padding: 4px;
+}
+#stock-name {
+  overflow-wrap: anywhere;
+}
+#stock-symbol {
+  margin-top: 1px;
+  font-size: 14px;
+  color: var(--muted);
+}
+#details .close {
+  margin: -5px -8px 0 auto;
+  align-self: flex-start;
+}
+#readings,
+#readings dd {
+  margin: 0;
+}
+#readings div,
+#readings dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#readings div {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+#readings dt {
+  font-size: 14px;
+}
+#readings .range-key {
+  width: 27px;
+}
+#readings dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .search {
   gap: 9px;
@@ -325,6 +417,12 @@ input {
   }
 }
 @media (max-width: 355px) {
+  #details .dialog-head {
+    gap: 8px;
+  }
+  #stock-name {
+    font-size: 16px;
+  }
   .legend {
     font-size: 11px;
   }
