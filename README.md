@@ -1,8 +1,8 @@
 # Stock2Face
 
-Compare four US-listed stocks through Chernoff faces. Click a face or ticker to replace it. Search by symbol or company name, then select a result or press Enter.
+Compare four Nasdaq-100 stocks through Chernoff faces. Click a face or ticker to replace it. Search by symbol or company name, then select a result or press Enter.
 
-**The market readings are simulated.** The stock symbols and company names come from [Nasdaq Trader’s US exchange directory](https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt).
+**The market readings are simulated.** The picker uses the [Nasdaq-100 list](https://api.nasdaq.com/api/quote/list-type/nasdaq100) with [Nasdaq’s changes effective 21 December 2026](https://www.nasdaq.com/press-release/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr-2026-12-12). It includes 101 tickers for 100 companies because Alphabet has two share classes. The four default faces are NVDA, TSLA, ANT and SPCX.
 
 - The **mouth** curves up or down with the price change since the previous close.
 - Larger **eyes** indicate higher trading volume relative to the usual volume by this time of day.
@@ -12,8 +12,8 @@ Compare four US-listed stocks through Chernoff faces. Click a face or ticker to 
 
 Open `index.html` in a browser. No build, API key or server is required.
 
-## Update the stock directory
+## Refresh the Nasdaq-100 list
 
-Run `python3 scripts/update_stocks.py` to rebuild `stocks.js`. The first line records the snapshot date. The script filters out test symbols, ETFs and non-stock instruments such as warrants and notes using Nasdaq’s flags and security names. OTC shares are outside this directory.
+Run `python3 scripts/update_stocks.py` when membership changes. You can also pass a saved copy of the Nasdaq JSON as the first argument. The script checks that all four defaults are present before overwriting `stocks.js`.
 
 [BNITZ](https://bnitz.org/) created Stock2Face. The [BNITZ rosette](assets/bnitz.svg) is distributed under its [ISC licence](assets/bnitz-LICENSE.txt).

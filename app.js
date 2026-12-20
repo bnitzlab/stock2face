@@ -21,8 +21,6 @@ const examples = {
   META: [0.9, 2.4, 1.65],
   AMD: [-3.5, 0.48, 5.3],
   NFLX: [5.4, 1.95, 8.5],
-  JPM: [-0.9, 1, 2.6],
-  "BRK.B": [0, 0.9, 0.65],
   AVGO: [-2.4, 2.3, 5.1],
 };
 
@@ -97,7 +95,7 @@ function renderFace(index) {
   if (!button.isConnected) faces.append(button);
 }
 
-// Ignore punctuation and spaces so BRK-B finds BRK.B and Space X finds SpaceX.
+// Ignore punctuation and spaces so Space X finds SpaceX.
 function normalize(text) {
   return text
     .normalize("NFD")
@@ -106,54 +104,42 @@ function normalize(text) {
     .replace(/[^A-Z0-9]/g, "");
 }
 
-const popular =
-  "NVDA TSLA ANT SPCX AAPL MSFT AMZN GOOGL META AMD GME NFLX JPM BRK.B AVGO WMT DIS PLTR COST ORCL IBM BAC KO V MA LLY XOM NKE".split(
-    " ",
-  );
 const aliases = {
   META: "Facebook",
-  TSM: "TSMC",
   MSTR: "MicroStrategy",
   SPCX: "Space Exploration Technologies",
   GOOG: "Google",
   GOOGL: "Google",
 };
-const directory = [...new Set([...popular, ...companies.keys()])]
-  .filter((symbol) => companies.has(symbol))
-  .map((symbol) => ({
-    symbol,
-    code: normalize(symbol),
-    name: normalize(companies.get(symbol)),
-    alias: normalize(aliases[symbol] || ""),
-  }));
+const directory = listings.map(([symbol, name]) => ({
+  symbol,
+  name: normalize(name),
+  alias: normalize(aliases[symbol] || ""),
+}));
 
 function findStocks(text) {
-  const raw = text.trim().toUpperCase().replace(/^\$/, "");
-  const q = normalize(raw);
-  const buckets = [[], [], [], [], [], [], []];
-  for (const { symbol, code, name, alias } of directory) {
-    if (!raw) buckets[selected.includes(symbol) ? 6 : 0].push(symbol);
-    else if (symbol === raw) buckets[0].push(symbol);
-    else if (!q) continue;
-    else if (code === q || name === q || alias === q) buckets[1].push(symbol);
+  if (!text.trim())
+    return [...companies.keys()].sort((a, b) => selected.includes(a) - selected.includes(b));
+  const q = normalize(text);
+  if (!q) return [];
+  const buckets = [[], [], [], [], [], []];
+  for (const { symbol, name, alias } of directory) {
+    if (symbol === q) buckets[0].push(symbol);
+    else if (name === q || alias === q) buckets[1].push(symbol);
     else if (name.startsWith(q) || alias.startsWith(q)) buckets[2].push(symbol);
-    else if (code.startsWith(q)) buckets[3].push(symbol);
+    else if (symbol.startsWith(q)) buckets[3].push(symbol);
     else if (name.includes(q) || alias.includes(q)) buckets[4].push(symbol);
-    else if (code.includes(q)) buckets[5].push(symbol);
+    else if (symbol.includes(q)) buckets[5].push(symbol);
   }
   return buckets.flat();
 }
 
 let editing;
-let matches = [];
-let shown = 0;
 
-// Search the full directory, but only add more rows as the user scrolls.
-function appendResults() {
+function updateResults() {
+  const matches = findStocks(search.value);
   const fragment = document.createDocumentFragment();
-  const limit = Math.min(shown + 60, matches.length);
-  while (shown < limit) {
-    const symbol = matches[shown++];
+  for (const symbol of matches) {
     const row = document.createElement("button");
     const ticker = document.createElement("b");
     const name = document.createElement("span");
@@ -173,19 +159,14 @@ function appendResults() {
     }
     fragment.append(row);
   }
-  results.append(fragment);
-}
-
-function updateResults() {
-  matches = findStocks(search.value);
-  shown = 0;
-  results.replaceChildren();
+  if (!matches.length) {
+    const empty = document.createElement("p");
+    empty.id = "empty";
+    empty.textContent = "No matches in the Nasdaq-100";
+    fragment.append(empty);
+  }
+  results.replaceChildren(fragment);
   results.scrollTop = 0;
-  if (matches.length) return appendResults();
-  const empty = document.createElement("p");
-  empty.id = "empty";
-  empty.textContent = "No matches";
-  results.append(empty);
 }
 
 function openPicker(index) {
@@ -218,13 +199,6 @@ picker.addEventListener("click", (event) => {
 });
 picker.addEventListener("close", () => faces.children[editing].focus({ preventScroll: true }));
 results.onclick = (event) => choose(event.target.closest(".result"));
-results.addEventListener("scroll", () => {
-  if (
-    shown < matches.length &&
-    results.scrollTop + results.clientHeight >= results.scrollHeight - 320
-  )
-    appendResults();
-});
 search.oninput = updateResults;
 picker.addEventListener("keydown", (event) => {
   if (event.isComposing) return;
@@ -235,12 +209,6 @@ picker.addEventListener("keydown", (event) => {
   }
   if (!["ArrowUp", "ArrowDown"].includes(event.key) || event.target.id === "close") return;
   event.preventDefault();
-  if (
-    event.key === "ArrowDown" &&
-    event.target === results.lastElementChild &&
-    shown < matches.length
-  )
-    appendResults();
   const entries = [search, ...results.querySelectorAll(".result:enabled")];
   const next = entries.indexOf(event.target) + (event.key === "ArrowDown" ? 1 : -1);
   entries[Math.max(0, Math.min(entries.length - 1, next))].focus();
