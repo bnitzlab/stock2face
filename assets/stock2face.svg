@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 0 144 144" fill="none"
+  stroke="#21221f" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round">
+  <title>Stock2Face</title>
+  <!-- Fixed portrait from the SPCX demo readings. -->
+  <g fill="#ffdf6f">
+    <path d="M17 64C-1 55 0 86 19 89M115 64C133 55 132 86 113 89" />
+    <path d="M66 5C101 5 119 28 118 64C117 103 96 138 66 138S15 103 14 64C13 28 31 5 66 5Z" />
+  </g>
+  <path d="M31 37q12 -6 24 0M77 37q12 -6 24 0" stroke-width="4.1" />
+  <g fill="white">
+    <ellipse cx="43" cy="60" rx="9.62" ry="9.25" />
+    <ellipse cx="89" cy="60" rx="9.62" ry="9.25" />
+  </g>
+  <g stroke="none" fill="#21221f">
+    <circle cx="43" cy="60" r="4.13" />
+    <circle cx="89" cy="60" r="4.13" />
+  </g>
+  <path d="M65 67L59 84Q64 87.5 72 85" stroke-width="2.55" />
+  <path d="M44 96.9Q66 125.9 88 96.9" stroke-width="4.35" />
+</svg>

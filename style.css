@@ -77,9 +77,6 @@ h1 {
   line-height: 1.15;
   font-weight: 700;
 }
-h1 svg {
-  width: 42px;
-}
 .bnitz {
   display: block;
   width: 28px;
@@ -374,8 +371,9 @@ input {
     gap: 6px;
     letter-spacing: -0.9px;
   }
-  h1 svg {
-    width: 34px;
+  h1 img {
+    width: 36px;
+    height: 36px;
   }
   #faces {
     grid-template-columns: repeat(2, minmax(0, 1fr));
