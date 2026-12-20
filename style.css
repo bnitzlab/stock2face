@@ -142,12 +142,14 @@ h1 {
 }
 .ticker:focus-visible {
   outline: none;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .ticker svg {
   width: 16px;
   color: #676964;
+}
+.ticker:focus-visible svg {
+  color: var(--ink);
+  stroke-width: 3;
 }
 .company-logo {
   display: block;
