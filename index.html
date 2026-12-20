@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fffefb" />
+    <title>Stock2Face</title>
+    <meta
+      name="description"
+      content="Compare four US stocks as Chernoff faces. An interactive BNITZ prototype with simulated market readings."
+    />
+    <link rel="icon" href="assets/bnitz.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="stocks.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style="position: absolute"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <symbol id="mouth" viewBox="0 0 26 24">
+        <path
+          d="M2 8.5C5 20 21 20 24 8.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="eyes" viewBox="0 0 26 24">
+        <g stroke="currentColor" stroke-width="1.7" fill="white">
+          <circle cx="6.8" cy="12" r="5.7" />
+          <circle cx="19.2" cy="12" r="5.7" />
+        </g>
+        <g fill="currentColor">
+          <circle cx="7.7" cy="12" r="2.4" />
+          <circle cx="18.4" cy="12" r="2.4" />
+        </g>
+      </symbol>
+    </svg>
+    <main>
+      <header>
+        <h1>
+          <svg
+            viewBox="0 0 46 44"
+            aria-hidden="true"
+            stroke="currentColor"
+            stroke-width="2.3"
+            stroke-linecap="round"
+          >
+            <circle cx="19" cy="22" r="17.4" fill="#fff4c5" />
+            <circle cx="26" cy="22" r="17.4" fill="#ffbf3d" />
+            <path d="M17 24Q26 36 35 24" stroke-width="2.6" fill="none" />
+            <path d="M20.5 16v3M31.5 16v3" stroke-width="3.3" />
+          </svg>
+          Stock2Face
+        </h1>
+        <img class="bnitz" src="assets/bnitz.svg" width="28" height="28" alt="BNITZ" />
+      </header>
+      <div id="faces" role="group" aria-label="Choose a stock for each face"></div>
+      <footer aria-label="How to read the faces">
+        <span class="legend">
+          <svg aria-hidden="true"><use href="#mouth" /></svg>
+          Price change
+        </span>
+        <span class="legend">
+          <svg aria-hidden="true"><use href="#eyes" /></svg>
+          Relative volume
+        </span>
+        <span class="legend">
+          <span class="range-key" aria-hidden="true"></span>
+          Day range
+        </span>
+      </footer>
+      <noscript>Enable JavaScript to choose stocks.</noscript>
+    </main>
+    <dialog id="picker" aria-labelledby="title">
+      <div class="dialog-head">
+        <h2 id="title">Replace stock</h2>
+        <button id="close" aria-label="Close">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          >
+            <path d="m4 4 12 12M4 16 16 4" />
+          </svg>
+        </button>
+      </div>
+      <label class="search">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          stroke="currentColor"
+          stroke-width="1.7"
+          fill="none"
+          stroke-linecap="round"
+        >
+          <circle cx="8.5" cy="8.5" r="6.3" />
+          <path d="m13.2 13.2 4.7 4.7" />
+        </svg>
+        <input
+          type="search"
+          id="search"
+          placeholder="Search US stocks"
+          aria-label="Search US stocks by ticker or company"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          autofocus
+        />
+      </label>
+      <div id="results"></div>
+    </dialog>
+  </body>
+</html>
