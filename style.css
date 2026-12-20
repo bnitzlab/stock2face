@@ -54,8 +54,6 @@ main {
   margin: auto;
   padding: clamp(28px, 10vh, 110px) 0 32px;
 }
-header,
-h1,
 footer,
 .legend,
 .ticker,
@@ -66,18 +64,27 @@ footer,
   align-items: center;
 }
 header {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   padding: 0 0 21px;
   border-bottom: 1px solid var(--line);
 }
 h1 {
-  gap: 9px;
   font-size: 26px;
   letter-spacing: -1.2px;
   line-height: 1.15;
   font-weight: 700;
 }
+#shuffle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+}
 .bnitz {
+  justify-self: end;
   display: block;
   width: 28px;
   height: 28px;
@@ -368,12 +375,7 @@ input {
   }
   h1 {
     font-size: 21px;
-    gap: 6px;
     letter-spacing: -0.9px;
-  }
-  h1 img {
-    width: 36px;
-    height: 36px;
   }
   #faces {
     grid-template-columns: repeat(2, minmax(0, 1fr));

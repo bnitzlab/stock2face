@@ -9,7 +9,6 @@
       name="description"
       content="Compare four Nasdaq-100 stocks as Chernoff faces. An interactive BNITZ prototype with simulated market readings."
     />
-    <link rel="icon" href="assets/stock2face.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
     <script type="application/json" id="market-data">null</script>
     <script src="stocks.js" defer></script>
@@ -45,10 +44,23 @@
     </svg>
     <main>
       <header>
-        <h1>
-          <img src="assets/stock2face.svg" width="44" height="44" alt="" />
-          Stock2Face
-        </h1>
+        <h1>Stock2Face</h1>
+        <button id="shuffle" type="button" aria-label="Shuffle tickers">
+          <svg
+            aria-hidden="true"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M2 18h2c7 0 8-12 15-12h3M19 3l3 3-3 3" />
+            <path d="M2 6h2c2.4 0 4.1 1.4 5.7 3.2M13.8 14.8C15.4 16.6 17 18 19 18h3M19 15l3 3-3 3" />
+          </svg>
+        </button>
         <img class="bnitz" src="assets/bnitz.svg" width="28" height="28" alt="BNITZ" />
       </header>
       <div id="faces" role="group" aria-label="Stocks"></div>

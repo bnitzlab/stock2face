@@ -271,6 +271,18 @@ function choose(row) {
   picker.close();
 }
 
+document.getElementById("shuffle").onclick = () => {
+  const pool = [...companies.keys()].filter(
+    (symbol) => !selected.includes(symbol) && (!market || market.faces[symbol]),
+  );
+  if (pool.length < selected.length) return;
+  selected.forEach((_, index) => {
+    const pick = Math.floor(Math.random() * pool.length);
+    selected[index] = pool.splice(pick, 1)[0];
+    renderFace(index);
+  });
+};
+
 for (const dialog of [picker, details]) {
   dialog.querySelector(".close").onclick = () => dialog.close();
   dialog.addEventListener("click", (event) => {
