@@ -140,6 +140,11 @@ h1 {
   font-size: 17px;
   font-weight: 600;
 }
+.ticker:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .ticker svg {
   width: 16px;
   color: #676964;
