@@ -1,10 +1,13 @@
 """Exercise the same data path used by Pages without API access."""
 
 import json
+import re
 import sys
 import unittest
+from base64 import b64decode
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from shutil import copytree
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -131,7 +134,7 @@ class MarketTests(unittest.TestCase):
                 "faces": {"TEST": [2, 2, 3.14]}}
         with TemporaryDirectory() as tmp, patch.object(build, "ROOT", Path(tmp)):
             root = Path(tmp)
-            (root / "assets").mkdir()
+            copytree(alpaca.ROOT / "assets", root / "assets")
             for name in ("app.js", "stocks.js", "style.css", "alpaca.html", ".env"):
                 (root / name).touch()
             build.build(data)
@@ -139,4 +142,15 @@ class MarketTests(unittest.TestCase):
             self.assertEqual({f.name for f in site.iterdir()},
                              {"app.js", "stocks.js", "style.css", "assets", "index.html", "market.json"})
             self.assertEqual(json.loads((site / "market.json").read_text()), data)
-            self.assertIn(json.dumps(data), (site / "index.html").read_text())
+            html = (site / "index.html").read_text()
+            self.assertIn(json.dumps(data), html)
+            self.assertNotIn("assets/bnitz.svg", html)
+            self.assertNotIn("assets/logos/", html)
+            initial = dict(re.findall(r'data-symbol="(\w+)" href="(data:[^"]+)"', html))
+            self.assertEqual(list(initial), ["NVDA", "TSLA", "ANT", "SPCX"])
+            other = json.loads((site / "assets/logos.json").read_text())
+            self.assertTrue(initial.keys().isdisjoint(other))
+            urls = {**initial, **other}
+            self.assertEqual(set(urls), set(alpaca.symbols()) - {"GOOG"})
+            for path in (site / "assets/logos").iterdir():
+                self.assertEqual(b64decode(urls[path.stem].split(",")[1]), path.read_bytes())

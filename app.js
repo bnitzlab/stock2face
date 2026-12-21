@@ -5,7 +5,10 @@ const details = document.getElementById("details");
 const picker = document.getElementById("picker");
 const search = document.getElementById("search");
 const results = document.getElementById("results");
-const selected = ["NVDA", "TSLA", "ANT", "SPCX"];
+const logoSources = Object.fromEntries(
+  Array.from(document.querySelectorAll("link[data-symbol]"), (link) => [link.dataset.symbol, link.href]),
+);
+const selected = Object.keys(logoSources);
 const companies = new Map(listings);
 let market = JSON.parse(document.getElementById("market-data").textContent);
 let detailSymbol;
@@ -132,7 +135,7 @@ function companyLogo(symbol) {
   logo.className = "company-logo";
   logo.alt = "";
   logo.onerror = () => logo.remove();
-  logo.src = `assets/logos/${key}.${pngLogos.has(key) ? "png" : "svg"}`;
+  logo.src = logoSources[key] || `assets/logos/${key}.${pngLogos.has(key) ? "png" : "svg"}`;
   return logo;
 }
 
@@ -324,6 +327,11 @@ picker.addEventListener("keydown", (event) => {
 selected.forEach((_, index) => renderFace(index));
 if (market) updateTimestamp();
 if (market?.time && location.protocol !== "file:") {
+  // Keep the first render independent of the remaining logos.
+  fetch("assets/logos.json", { priority: "low" })
+    .then((response) => response.json())
+    .then((logos) => Object.assign(logoSources, logos))
+    .catch(() => {}); // Individual files still work if the bundle is unavailable.
   refreshMarket();
   setInterval(refreshMarket, 60000);
   document.addEventListener("visibilitychange", refreshMarket);
