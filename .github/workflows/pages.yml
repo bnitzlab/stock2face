@@ -4,14 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    # First full bar ends at 09:40 ET. The closing bar is eligible at 16:15 ET.
-    - cron: "55 9 * * 1-5"
-      timezone: America/New_York
-    - cron: "5,15,25,35,45,55 10-15 * * 1-5"
-      timezone: America/New_York
-    - cron: "5,15 16 * * 1-5"
-      timezone: America/New_York
+    inputs:
+      scheduled:
+        description: Respect the trading calendar
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -37,6 +34,7 @@ jobs:
       - name: Build with Alpaca prices and the verified ChartExchange CSV
         id: snapshot
         env:
+          SCHEDULED: ${{ inputs.scheduled }}
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
           APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
         run: python3 scripts/build.py

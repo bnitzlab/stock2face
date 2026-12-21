@@ -18,7 +18,9 @@ Use **Run workflow** to retry or verify the current CSV. Manual runs check all t
 
 ## Automatic updates
 
-[GitHub Actions](https://github.com/bnitzlab/stock2face/actions/workflows/pages.yml) builds and deploys to GitHub Pages on pushes to main, manual runs and every 10 minutes on weekdays from 09:55 to 16:15 New York time. A 09:55 run includes the first 10 minutes of trading. The footer shows the end of the last completed interval at least 15 minutes old. GitHub can queue or skip scheduled jobs.
+[GitHub Actions](https://github.com/bnitzlab/stock2face/actions/workflows/pages.yml) builds and deploys to GitHub Pages on pushes to main, manual runs and every 10 minutes on weekdays from 09:55 to 16:15 New York time. A 09:55 run includes the first 10 minutes of trading. The footer shows the end of the last completed interval at least 15 minutes old.
+
+The [Market timer](https://github.com/bnitzlab/stock2face/actions/workflows/market-timer.yml) queues its next run and dispatches the Pages workflow with the repository token. These updates appear as `workflow_dispatch`. The GitHub environments `market-wait-1m`, `market-wait-9m`, `market-wait-59m` and `market-wait-359m` must each have a wait timer matching the name. Longer waits cover nights and weekends. GitHub cron can arrive hours late, so it only restarts a stopped timer. To restart immediately, run **Market timer** with the defaults.
 
 The workflow uses the Alpaca paper calendar for holidays and early closes and split-adjusted historical SIP bars for prices and volume. Each volume comparison uses the previous 20 sessions up to the same time, capped at each session’s close. The site includes the three readings per symbol, the market timestamp and the short interest settlement date. Open tabs check for a new snapshot every minute. A failed build leaves the previous site online.
 

@@ -1,0 +1,40 @@
+name: Market timer
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Environment wait in minutes
+        type: choice
+        options: ["1", "9", "59", "359"]
+        default: "1"
+      due:
+        description: Next tick (Unix time, blank to start)
+        type: string
+  schedule:
+    # Recovery only. GitHub can deliver cron events hours late.
+    - cron: "17 */3 * * *"
+
+# Keep one timer. Each new tick supersedes any pending recovery request.
+concurrency: stock2face-market-timer
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  tick:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    environment:
+      name: market-wait-${{ inputs.minutes || '1' }}m
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Schedule the next tick and refresh eligible prices
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DUE: ${{ inputs.due }}
+        run: python3 scripts/market_timer.py

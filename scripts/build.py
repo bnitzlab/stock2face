@@ -36,7 +36,7 @@ def build(data):
 
 
 if __name__ == "__main__":
-    scheduled = os.getenv("GITHUB_EVENT_NAME") == "schedule"
+    scheduled = os.getenv("SCHEDULED") == "true"
     data = snapshot(datetime.now(ET), credentials(), scheduled)
     if data is None:
         print("Outside the trading session. Keeping the previous close.")
