@@ -9,10 +9,10 @@
       name="description"
       content="Compare four Nasdaq-100 stocks as Chernoff faces. An interactive BNITZ prototype with simulated market readings."
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
     <script type="application/json" id="market-data">null</script>
     <script src="stocks.js" defer></script>
-    <script src="app.js" defer></script>
+    <script src="app.js?v=2" defer></script>
   </head>
   <body>
     <svg
@@ -74,11 +74,14 @@
           Relative volume
         </span>
         <span class="legend">
-          <span class="range-key" aria-hidden="true"></span>
-          Day range
+          <span class="colour-key" aria-hidden="true"></span>
+          Short interest
         </span>
       </footer>
-      <p id="as-of" hidden></p>
+      <p id="as-of" hidden>
+        <span id="market-time"></span><br />
+        <span id="interest-time"></span>
+      </p>
       <noscript>Enable JavaScript to choose stocks.</noscript>
     </main>
     <dialog id="details" aria-labelledby="stock-name" aria-describedby="readings">
@@ -96,16 +99,25 @@
       </div>
       <dl id="readings">
         <div>
-          <dt><svg aria-hidden="true"><use href="#mouth" /></svg>Price change</dt>
+          <dt aria-label="Percentage change from the prior split-adjusted close">
+            <svg aria-hidden="true"><use href="#mouth" /></svg>
+            <span>Price change<small>1D %</small></span>
+          </dt>
           <dd id="change"></dd>
         </div>
         <div>
-          <dt><svg aria-hidden="true"><use href="#eyes" /></svg>Relative volume</dt>
+          <dt aria-label="Volume since open divided by the prior 20 sessions’ average for the same interval">
+            <svg aria-hidden="true"><use href="#eyes" /></svg>
+            <span>Relative volume<small>RVOL 20D</small></span>
+          </dt>
           <dd id="volume"></dd>
         </div>
         <div>
-          <dt><span class="range-key" aria-hidden="true"></span>Day range</dt>
-          <dd id="range"></dd>
+          <dt aria-label="Shares short as a percentage of public float at settlement">
+            <span class="colour-key" aria-hidden="true"></span>
+            <span>Short interest<small>SI % float</small></span>
+          </dt>
+          <dd id="short-interest"></dd>
         </div>
       </dl>
     </dialog>

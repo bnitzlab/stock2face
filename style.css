@@ -121,6 +121,7 @@ h1 {
 }
 #as-of {
   margin-top: 20px;
+  line-height: 1.65;
 }
 .missing {
   align-self: center;
@@ -178,17 +179,17 @@ footer {
   width: 27px;
   height: 25px;
 }
-.range-key {
+.colour-key {
   width: 38px;
   height: 25px;
   display: grid;
   align-items: center;
 }
-.range-key::before {
+.colour-key::before {
   content: "";
   height: 13px;
   border-radius: 4px;
-  background: linear-gradient(90deg, var(--pale), var(--yellow), var(--orange));
+  background: linear-gradient(90deg, var(--pale), var(--yellow) 37.5%, var(--orange));
   box-shadow: inset 0 0 0 1px #643c0712;
 }
 dialog {
@@ -286,7 +287,12 @@ h2 {
 #readings dt {
   font-size: 14px;
 }
-#readings .range-key {
+#readings small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+#readings .colour-key {
   width: 27px;
 }
 #readings dd {
@@ -418,7 +424,7 @@ input {
     width: 24px;
     height: 22px;
   }
-  .range-key {
+  .colour-key {
     width: 34px;
     height: 22px;
   }

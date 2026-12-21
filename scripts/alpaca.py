@@ -1,10 +1,11 @@
-"""Stock2Face snapshots from completed regular-session, delayed SIP bars."""
+"""Stock2Face snapshots from delayed SIP bars and ChartExchange settlement reports."""
 
+import csv
 import json
 import os
 import sys
 import webbrowser
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from getpass import getpass
 from http.client import HTTPSConnection, HTTPException
 from math import isfinite
@@ -14,6 +15,7 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+INTEREST_FILE = ROOT / "short-interest.csv"
 ET = ZoneInfo("America/New_York")
 DELAY = timedelta(minutes=15)
 INTERVAL = timedelta(minutes=10)
@@ -63,6 +65,30 @@ def request(host, path, params, headers):
         finally:
             connection.close()
         sleep(2 ** (attempt + 1))
+
+
+def short_interest(tickers):
+    """Load one complete ChartExchange settlement in percentage points."""
+    values = {}
+    settlements = set()
+    with INTEREST_FILE.open(encoding="utf-8-sig", newline="") as source:
+        for row in csv.DictReader(source):
+            symbol = row["symbol"].strip()
+            if symbol in values:
+                raise ValueError(f"Duplicate symbol in short-interest.csv: {symbol}")
+            settlement = date.fromisoformat(row["settlement_date"])
+            if settlement > date.fromisoformat(row["collected_on"]):
+                raise ValueError(f"Settlement after collection for {symbol}")
+            settlements.add(settlement)
+            percent = float(row["short_interest_pct"])
+            if not isfinite(percent) or percent < 0:
+                raise ValueError(f"Invalid short interest for {symbol}")
+            values[symbol] = percent
+    if len(settlements) != 1:
+        raise ValueError("Use a single settlement date in short-interest.csv.")
+    if set(values) != set(tickers):
+        raise ValueError(f"Check short-interest.csv against stocks.js: {sorted(set(values) ^ set(tickers))}")
+    return settlements.pop().isoformat(), values
 
 
 def trading_window(now, headers, scheduled=False):
@@ -119,10 +145,7 @@ def session_totals(tickers, headers, start, end):
         last = datetime.fromisoformat(rows[-1]["t"].replace("Z", "+00:00"))
         if last + INTERVAL != end:
             continue
-        totals[symbol] = {
-            "c": rows[-1]["c"], "h": max(row["h"] for row in rows),
-            "l": min(row["l"] for row in rows), "v": sum(row["v"] for row in rows),
-        }
+        totals[symbol] = {"c": rows[-1]["c"], "v": sum(row["v"] for row in rows)}
     return totals
 
 
@@ -132,6 +155,7 @@ def snapshot(now, headers, scheduled=False):
         return None
     sessions, end = window
     tickers = symbols()
+    settlement, interest = short_interest(tickers)
     start, close = sessions[-1]
     elapsed = end - start
     current = session_totals(tickers, headers, start, end)
@@ -161,13 +185,13 @@ def snapshot(now, headers, scheduled=False):
         values = [
             100 * (prices["c"] - previous) / previous,
             session["v"] / average,
-            100 * (prices["h"] - prices["l"]) / previous,
+            interest[symbol],
         ]
         if all(isfinite(x) for x in values) and min(values[1:]) >= 0:
             faces[symbol] = [round(x, 6) for x in values]
     if len(faces) < len(tickers) * 0.9:
         raise ValueError("Incomplete market coverage. Keeping the previous deployment.")
-    return {"date": today, "time": end.strftime("%H:%M"), "faces": faces}
+    return {"date": today, "time": end.strftime("%H:%M"), "shortInterestDate": settlement, "faces": faces}
 
 
 def page(data):
@@ -183,10 +207,11 @@ def page(data):
 if __name__ == "__main__":
     print("Stock2Face · Private preview · Use your Alpaca paper keys")
     headers = credentials()
-    print("Fetching delayed Nasdaq-100 readings…")
+    print("Loading short-interest.csv and fetching Alpaca prices and volume…")
     data = snapshot(datetime.now(ET), headers)
     path = ROOT / "alpaca.html"
     path.write_text(page(data), encoding="utf-8")
     print(f"{data['date']} · {data['time']} ET · {len(data['faces'])} stocks available")
+    print(f"Short interest as of {data['shortInterestDate']}")
     if not webbrowser.open(path.as_uri()):
         print(f"Open {path} in a browser.")

@@ -10,17 +10,21 @@ const companies = new Map(listings);
 let market = JSON.parse(document.getElementById("market-data").textContent);
 let detailSymbol;
 
-function updateTimestamp() {
-  const stamp = document.getElementById("as-of");
-  const day = new Date(market.date);
-  const date = day.toLocaleDateString("en-GB", {
+function formatDate(value) {
+  return new Date(value).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: "UTC",
   });
-  stamp.textContent = `${date} · ${market.time || "16:00"} ET`;
-  stamp.hidden = false;
+}
+
+function updateTimestamp() {
+  document.getElementById("market-time").textContent =
+    `Price and volume · ${formatDate(market.date)} · ${market.time} ET`;
+  document.getElementById("interest-time").textContent =
+    `Short interest · ${formatDate(market.shortInterestDate)}`;
+  document.getElementById("as-of").hidden = false;
 }
 
 async function refreshMarket() {
@@ -30,8 +34,11 @@ async function refreshMarket() {
     const response = await fetch(`market.json?v=${minute}`, { cache: "no-store" });
     if (!response.ok) return;
     const next = await response.json();
-    if (!next.date || !next.time || !next.faces) return;
-    if (next.date + next.time <= market.date + market.time) return;
+    if (!next.date || !next.time || !next.shortInterestDate || !next.faces) return;
+    const priceTime = next.date + next.time;
+    const currentTime = market.date + market.time;
+    if (priceTime < currentTime || next.shortInterestDate < market.shortInterestDate) return;
+    if (priceTime === currentTime && next.shortInterestDate === market.shortInterestDate) return;
     market = next;
     updateTimestamp();
     selected.forEach((_, index) => renderFace(index));
@@ -45,13 +52,13 @@ async function refreshMarket() {
   }
 }
 
-// Daily percentage change, volume relative to usual, high–low range in percent.
+// Daily percentage change, volume relative to usual, short interest as a percent of float.
 // Simulated observations stay fixed when a stock is selected again.
 const examples = {
-  NVDA: [-4, 1.7, 6],
-  TSLA: [0, 3, 9],
-  ANT: [0, 0.5, 1],
-  SPCX: [3.7, 1, 3.8],
+  NVDA: [-4, 1.7, 1.44],
+  TSLA: [0, 3, 2.24],
+  ANT: [0, 0.5, 12.8],
+  SPCX: [3.7, 1, 5.17],
   AAPL: [3, 1, 3.5],
   MSFT: [0, 0.5, 1],
   AMZN: [4.5, 0.7, 6.6],
@@ -72,21 +79,20 @@ function sample(symbol) {
     seed ^= seed << 5;
     return (seed >>> 0) / 4294967296;
   }
-  const spread = random();
+  const shortInterest = 0.5 + 10 * random() ** 2;
   const change = (random() - 0.5) * 10;
   const volume = Math.exp((random() - 0.5) * 2.2);
-  const range = Math.min(10, 0.25 + Math.abs(change) + 6 * spread ** 2);
-  return [change, volume, range];
+  return [change, volume, shortInterest];
 }
 
-function faceColour(range) {
-  const clipped = Math.max(0, Math.min(10, range));
-  const [low, high] = clipped <= 5 ? ["--pale", "--yellow"] : ["--yellow", "--orange"];
-  const percent = (clipped <= 5 ? clipped : clipped - 5) * 20;
+function faceColour(shortInterest) {
+  const clipped = Math.max(0, Math.min(8, shortInterest));
+  const [low, high] = clipped <= 3 ? ["--pale", "--yellow"] : ["--yellow", "--orange"];
+  const percent = clipped <= 3 ? (clipped / 3) * 100 : (clipped - 3) * 20;
   return `color-mix(in srgb, var(${low}), var(${high}) ${percent.toFixed(1)}%)`;
 }
 
-function portrait(change, volume, range) {
+function portrait(change, volume, shortInterest) {
   const curve = Math.abs(change) < 0.2 ? 0 : 15.7 * Math.tanh(change / 2.9);
   const edge = (104 - curve * 0.53).toFixed(1);
   const center = (104 + curve * 1.63).toFixed(1);
@@ -98,7 +104,7 @@ function portrait(change, volume, range) {
 
   return `<svg class="face" aria-hidden="true" viewBox="0 0 132 144" fill="none"
       stroke="currentColor" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round">
-    <g fill="${faceColour(range)}">
+    <g fill="${faceColour(shortInterest)}">
       <path d="M17 64C-1 55 0 86 19 89M115 64C133 55 132 86 113 89"/>
       <path d="M66 5C101 5 119 28 118 64C117 103 96 138 66 138S15 103 14 64C13 28 31 5 66 5Z"/>
     </g>
@@ -109,11 +115,10 @@ function portrait(change, volume, range) {
   </svg>`;
 }
 
-function describe(change, volume, range) {
+function describe(change, volume, shortInterest) {
   const move = Math.abs(change) < 0.2 ? "flat" : change > 0 ? "up" : "down";
   const activity = volume < 0.8 ? "below average" : volume > 1.2 ? "above average" : "typical";
-  const span = range < 2 ? "narrow" : range < 5 ? "moderate" : "wide";
-  return `${move}, ${activity} volume, ${span} day range`;
+  return `${move}, ${activity} volume, short interest ${shortInterest.toFixed(2)}% of float`;
 }
 
 const caret = `<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor"
@@ -131,10 +136,10 @@ function companyLogo(symbol) {
   return logo;
 }
 
-function showDetails(symbol, [change, volume, range]) {
+function showDetails(symbol, [change, volume, shortInterest]) {
   detailSymbol = symbol;
   const thumbnail = document.getElementById("thumbnail");
-  thumbnail.innerHTML = portrait(change, volume, range);
+  thumbnail.innerHTML = portrait(change, volume, shortInterest);
   thumbnail.append(companyLogo(symbol));
   document.getElementById("stock-name").textContent = companies.get(symbol);
   document.getElementById("stock-symbol").textContent = market ? symbol : `${symbol} · Demo`;
@@ -145,7 +150,7 @@ function showDetails(symbol, [change, volume, range]) {
     maximumFractionDigits: 2,
   }).format(change / 100);
   document.getElementById("volume").textContent = `${volume.toFixed(2)}×`;
-  document.getElementById("range").textContent = `${range.toFixed(2)}%`;
+  document.getElementById("short-interest").textContent = `${shortInterest.toFixed(2)}%`;
   if (!details.open) details.showModal();
 }
 

@@ -26,6 +26,7 @@ if __name__ == "__main__":
     else:
         build(data)
         print(f"{data['date']} {data['time']} ET · {len(data['faces'])} stocks")
+        print(f"ChartExchange short interest as of {data['shortInterestDate']}")
         if "GITHUB_OUTPUT" in os.environ:
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                 print("publish=true", file=output)

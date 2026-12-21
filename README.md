@@ -6,13 +6,21 @@ Compare four Nasdaq-100 stocks through Chernoff faces. Click a face to see the t
 
 - The **mouth** curves up or down with the price change since the previous close.
 - Larger **eyes** indicate higher trading volume relative to the usual volume by this time of day.
-- **Colour** shifts from pale yellow to orange as the gap between the day’s high and low grows relative to the previous close.
+- **Colour** shows short interest, the percentage of publicly tradable shares sold short and still outstanding. Faces are pale at 0%, yellow at 3% and orange at 8% or more. Click a face to see the actual percentage.
+
+## Short interest
+
+[Refresh short interest](https://github.com/bnitzlab/stock2face/actions/workflows/short-interest.yml) checks the [ChartExchange settlement date](https://chartexchange.com/symbol/nasdaq-nvda/short-interest/) at 18:00 New York time each weekday. [FINRA publishes twice a month](https://www.finra.org/filing-reporting/regulatory-filing-systems/short-interest). The date shown on the site is the settlement date.
+
+For a new report, the job reads the short interest percentages and positions from the public [ChartExchange screener](https://chartexchange.com/screener/). It checks every ticker’s short position against [FINRA’s file for that settlement](https://www.finra.org/finra-data/browse-catalog/equity-short-interest/files). On success it commits [short-interest.csv](short-interest.csv) and starts the Pages workflow. A missing or mismatched reading leaves the previous CSV in place. No ChartExchange key is needed.
+
+Use **Run workflow** to retry or verify the current CSV. Manual runs check all tickers even if the date is unchanged. To update locally, run `python3 scripts/update_short_interest.py`.
 
 ## Automatic updates
 
 [GitHub Actions](https://github.com/bnitzlab/stock2face/actions/workflows/pages.yml) builds and deploys to GitHub Pages on pushes to main, manual runs and every 10 minutes on weekdays from 09:55 to 16:15 New York time. A 09:55 run includes the first 10 minutes of trading. The footer shows the end of the last completed interval at least 15 minutes old. GitHub can queue or skip scheduled jobs.
 
-The workflow uses the Alpaca paper calendar for holidays and early closes and split-adjusted historical SIP bars for prices and volume. Each volume comparison uses the previous 20 sessions up to the same time, capped at each session’s close. Only the three calculated values per symbol and the timestamp are published with the site. Open tabs check for a new snapshot every minute. A failed build leaves the previous site online.
+The workflow uses the Alpaca paper calendar for holidays and early closes and split-adjusted historical SIP bars for prices and volume. Each volume comparison uses the previous 20 sessions up to the same time, capped at each session’s close. The site includes the three readings per symbol, the market timestamp and the short interest settlement date. Open tabs check for a new snapshot every minute. A failed build leaves the previous site online.
 
 Use repository Actions secrets `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` and select GitHub Actions as the Pages source. Run **Update Stock2Face** manually to refresh outside scheduled hours. Check public display rights before deploying a copy.
 
@@ -30,7 +38,7 @@ The local preview is a snapshot. Run the script again to refresh it. Run `python
 
 ## Refresh the Nasdaq-100 list
 
-Run `python3 scripts/update_stocks.py` when membership changes. You can also pass a saved copy of the Nasdaq JSON as the first argument. The script checks that all four defaults are present before overwriting `stocks.js`.
+Run `python3 scripts/update_stocks.py` when membership changes. You can also pass a saved copy of the Nasdaq JSON as the first argument. The script checks that all four defaults are present before overwriting `stocks.js`. Keep the CSV in sync with the new list. Use the same settlement date for every ticker and enter percentages as numbers, e.g. `1.44` for 1.44%.
 
 [BNITZ](https://bnitz.org/) created Stock2Face. The [BNITZ rosette](assets/bnitz.svg) is distributed under its [ISC licence](assets/bnitz-LICENSE.txt).
 
