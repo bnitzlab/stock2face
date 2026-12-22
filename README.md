@@ -6,7 +6,7 @@ Compare four Nasdaq-100 stocks through Chernoff faces. Click a face to see the t
 
 - The **mouth** curves up or down with the price change since the previous close.
 - Larger **eyes** indicate higher trading volume relative to the usual volume by this time of day.
-- **Colour** shows short interest, the percentage of publicly tradable shares sold short and still outstanding. Faces are pale at 0%, yellow at 3% and orange at 8% or more. Click a face to see the actual percentage.
+- **Colour** shows short interest, the percentage of publicly tradable shares sold short and still outstanding. Faces are nearly white at 0%, lavender at 3% and deep violet at 8% or more. Click a face to see the actual percentage.
 
 ## Short interest
 

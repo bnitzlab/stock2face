@@ -90,7 +90,7 @@ function sample(symbol) {
 
 function faceColour(shortInterest) {
   const clipped = Math.max(0, Math.min(8, shortInterest));
-  const [low, high] = clipped <= 3 ? ["--pale", "--yellow"] : ["--yellow", "--orange"];
+  const [low, high] = clipped <= 3 ? ["--pale", "--lavender"] : ["--lavender", "--violet"];
   const percent = clipped <= 3 ? (clipped / 3) * 100 : (clipped - 3) * 20;
   return `color-mix(in srgb, var(${low}), var(${high}) ${percent.toFixed(1)}%)`;
 }

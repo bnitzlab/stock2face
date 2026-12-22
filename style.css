@@ -3,9 +3,9 @@
   --muted: #686964;
   --line: #e1e1db;
   --paper: #fffefb;
-  --pale: #fff6d3;
-  --yellow: #ffd850;
-  --orange: #ff873b;
+  --pale: #f4f1ff;
+  --lavender: #cbb7ff;
+  --violet: #9873eb;
   --focus: #2456a8;
   color-scheme: light;
 }
@@ -190,8 +190,8 @@ footer {
   content: "";
   height: 13px;
   border-radius: 4px;
-  background: linear-gradient(90deg, var(--pale), var(--yellow) 37.5%, var(--orange));
-  box-shadow: inset 0 0 0 1px #643c0712;
+  background: linear-gradient(90deg, var(--pale), var(--lavender) 37.5%, var(--violet));
+  box-shadow: inset 0 0 0 1px #46277912;
 }
 dialog {
   width: min(380px, calc(100% - 28px));
