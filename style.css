@@ -175,13 +175,16 @@ dd { font-variant-numeric: tabular-nums; font-weight: 600 }
   background: var(--ink);
 }
 #guide { width: min(400px, calc(100% - 24px)); padding-bottom: 17px }
-#guide .dialog-head { margin-bottom: 10px }
-#guide h3 { font-size: 15px; font-weight: 600; border-top: 1px solid var(--line); margin: 0 0 3px; padding-top: 12px }
+#guide .dialog-head { margin-bottom: 3px }
+#guide .close { margin-block: -8px }
+#guide h2 { font-size: 15px; font-weight: 600; letter-spacing: normal }
+#guide .examples + h2 { border-top: 1px solid var(--line); margin-bottom: 3px; padding-top: 12px }
 #guide p { font-size: 13px; color: #545550 }
 .examples { display: flex; justify-content: space-around; margin: 10px 0 14px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums }
 .examples div { flex: 1 }
 .examples .face { height: clamp(32px, 6svh, 48px); margin: 0 auto 4px }
 #mouths, #mouths div { position: relative }
+#mouths { margin-bottom: 0 }
 #mouths .face { margin-bottom: 20px }
 #mouths::before {
   content: "";
@@ -191,7 +194,6 @@ dd { font-variant-numeric: tabular-nums; font-weight: 600 }
   background: #c4c5c1;
 }
 #mouths div::after { top: calc(100% - 1.4em - 10px) }
-#guide .note { border-top: 1px solid var(--line); padding-top: 12px }
 @media (max-width: 355px) {
   .dialog-head { gap: 8px }
   dialog h2 { font-size: 16px }
@@ -203,8 +205,7 @@ dd { font-variant-numeric: tabular-nums; font-weight: 600 }
 }
 @media (max-height: 710px) {
   #guide { padding-block: 12px }
-  #guide .dialog-head { margin-bottom: 4px }
-  #guide h3, #guide .note { padding-top: 7px }
+  #guide .examples + h2 { padding-top: 7px }
   .examples { margin: 5px 0 8px }
   .examples .face { height: 32px; margin-bottom: 2px }
 }
