@@ -31,13 +31,16 @@ jobs:
           persist-credentials: false
       - name: Test market calculations
         run: python3 -m unittest discover -s tests
-      - name: Build with Alpaca prices and the verified ChartExchange CSV
+      - name: Fetch Alpaca prices, volume and intraday highs and lows
         id: snapshot
         env:
           SCHEDULED: ${{ inputs.scheduled }}
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
           APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
         run: python3 scripts/build.py
+      - name: Verify all 100 faces against the published readings
+        if: steps.snapshot.outputs.publish == 'true'
+        run: node tests/check_map.js dist
       - name: Upload only the public site
         if: steps.snapshot.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

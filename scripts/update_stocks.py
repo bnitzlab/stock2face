@@ -19,7 +19,6 @@ DISPLAY_NAMES = {
     "AMZN": "Amazon",
     "APP": "AppLovin",
     "GOOGL": "Alphabet · Google Class A",
-    "GOOG": "Alphabet · Google Class C",
 }
 
 
@@ -40,8 +39,11 @@ def read_listings(data):
         stocks[symbol] = DISPLAY_NAMES.get(symbol, name)
     if len(stocks) < 100 or len(stocks) != int(data["totalrecords"]):
         raise ValueError("Incomplete Nasdaq-100 list")
-    if not {"NVDA", "TSLA", "ANT", "SPCX"} <= stocks.keys():
-        raise ValueError("Check the snapshot date and default faces before replacing stocks.js")
+    # Show Alphabet once, using its Class A listing.
+    if "GOOGL" in stocks:
+        stocks.pop("GOOG", None)
+    if len(stocks) != 100:
+        raise ValueError("Check the share classes before replacing stocks.js")
     return date, stocks
 
 

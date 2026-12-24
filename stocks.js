@@ -41,7 +41,6 @@ const listings = [
   ["GEHC", "GE HealthCare Technologies"],
   ["GILD", "Gilead Sciences"],
   ["GM", "General Motors Company"],
-  ["GOOG", "Alphabet · Google Class C"],
   ["GOOGL", "Alphabet · Google Class A"],
   ["HLT", "Hilton Worldwide Holdings"],
   ["HON", "Honeywell International"],
