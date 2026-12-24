@@ -66,6 +66,9 @@ function showDetails(stock) {
   document.getElementById("volume").textContent = data.volume.toFixed(2) + "×";
   document.getElementById("detail-mouth").innerHTML = mouth(data.position);
   document.getElementById("position").textContent = data.position == null ? "—" : data.position.toFixed(1) + "%";
+  const bar = document.getElementById("range-bar");
+  bar.hidden = data.position == null;
+  if (!bar.hidden) bar.style.setProperty("--price", data.position + "%");
   if (!details.open) details.showModal();
 }
 

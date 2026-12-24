@@ -150,6 +150,30 @@ dt svg { width: 27px; height: 25px }
 dt .scale { width: 27px; height: 13px }
 small { display: block; color: var(--muted); font-size: 12px }
 dd { font-variant-numeric: tabular-nums; font-weight: 600 }
+.price-range { display: grid; grid-template-columns: 1fr auto; row-gap: 6px }
+#range-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 37px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+#range-bar[hidden] { visibility: hidden }
+#range-bar span { position: relative; flex: 1; height: 2px; background: #c4c5c1 }
+#range-bar span::after, #mouths div::after {
+  content: "";
+  position: absolute;
+  left: var(--price, 50%);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
 #guide { width: min(400px, calc(100% - 24px)); padding-bottom: 17px }
 #guide .dialog-head { margin-bottom: 10px }
 #guide h3 { font-size: 15px; font-weight: 600; border-top: 1px solid var(--line); margin: 0 0 3px; padding-top: 12px }
@@ -157,6 +181,16 @@ dd { font-variant-numeric: tabular-nums; font-weight: 600 }
 .examples { display: flex; justify-content: space-around; margin: 10px 0 14px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums }
 .examples div { flex: 1 }
 .examples .face { height: clamp(32px, 6svh, 48px); margin: 0 auto 4px }
+#mouths, #mouths div { position: relative }
+#mouths .face { margin-bottom: 20px }
+#mouths::before {
+  content: "";
+  position: absolute;
+  inset: auto calc(100% / 6) calc(1.4em + 9px);
+  height: 2px;
+  background: #c4c5c1;
+}
+#mouths div::after { top: calc(100% - 1.4em - 10px) }
 #guide .note { border-top: 1px solid var(--line); padding-top: 12px }
 @media (max-width: 355px) {
   .dialog-head { gap: 8px }
@@ -181,7 +215,7 @@ dd { font-variant-numeric: tabular-nums; font-weight: 600 }
   .index { font-size: 12px }
   #as-of { font-size: 10px; max-width: 96px; text-align: right }
   header img { width: 19px; height: 19px }
-  .key { padding: 1.1svh 0; font-size: clamp(9px, 2.6vw, 11px); gap: 3vw }
+  .key { padding: 1.1svh 0; font-size: clamp(9px, 2.6vw, 11px); gap: 2.4vw }
   .key span { gap: 3px }
   .key svg { width: 17px; height: 15px }
   .scale { width: 23px; height: 11px }
